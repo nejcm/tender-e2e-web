@@ -3,20 +3,23 @@ import { page } from "./page";
 import { openStore, type Expense, type Store } from "./store";
 
 const seeOther = () => new Response(null, { status: 303, headers: { location: "/" } });
+const parseMonth = (v: string | null) => (v && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v : undefined);
 const csvCell = (value: string) => (/[;,"\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
 const expensesCsv = (expenses: Expense[]) =>
   ["date;description;category;amount", ...expenses.map((e) => [e.date, e.description, e.category, formatAmount(e.cents)].map(csvCell).join(";"))].join("\n") + "\n";
 
 export const handler = (store: Store) => async (req: Request) => {
-  const { pathname } = new URL(req.url);
-  if (req.method === "GET" && pathname === "/") return new Response(page(store.list(), store.total(), store.currency()), { headers: { "content-type": "text/html; charset=utf-8" } });
+  const url = new URL(req.url);
+  const { pathname } = url;
+  const month = parseMonth(url.searchParams.get("m"));
+  if (req.method === "GET" && pathname === "/") return new Response(page(store.list(month), store.total(month), store.currency(), month), { headers: { "content-type": "text/html; charset=utf-8" } });
   if (req.method === "POST" && pathname === "/settings/currency") {
     const code = String((await req.formData()).get("currency") ?? "");
     if (!(currencies as readonly string[]).includes(code)) return new Response("Unknown currency", { status: 400 });
     store.setCurrency(code);
     return seeOther();
   }
-  if (req.method === "GET" && pathname === "/api/expenses") return Response.json(store.list());
+  if (req.method === "GET" && pathname === "/api/expenses") return Response.json(store.list(month));
   if (req.method === "GET" && pathname === "/expenses.csv") {
     return new Response(expensesCsv(store.list()), {
       headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="expenses.csv"' },

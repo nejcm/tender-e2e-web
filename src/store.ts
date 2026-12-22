@@ -23,11 +23,17 @@ export const openStore = (file = ":memory:") => {
     },
     add: (e: Omit<Expense, "id">) =>
       db.query("INSERT INTO expenses (date, description, category, cents) VALUES (?, ?, ?, ?) RETURNING *").get(e.date, e.description, e.category, e.cents) as Expense,
-    list: () => db.query("SELECT * FROM expenses ORDER BY date DESC, id DESC").all() as Expense[],
+    list: (month?: string) =>
+      (month
+        ? db.query("SELECT * FROM expenses WHERE substr(date, 1, 7) = ? ORDER BY date DESC, id DESC").all(month)
+        : db.query("SELECT * FROM expenses ORDER BY date DESC, id DESC").all()) as Expense[],
     remove: (id: number) => {
       db.query("DELETE FROM expenses WHERE id = ?").run(id);
     },
-    total: () => (db.query("SELECT COALESCE(SUM(cents), 0) AS cents FROM expenses").get() as { cents: number }).cents,
+    total: (month?: string) =>
+      ((month
+        ? db.query("SELECT COALESCE(SUM(cents), 0) AS cents FROM expenses WHERE substr(date, 1, 7) = ?").get(month)
+        : db.query("SELECT COALESCE(SUM(cents), 0) AS cents FROM expenses").get()) as { cents: number }).cents,
   };
 };
 

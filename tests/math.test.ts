@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { add, divide, multiply, subtract } from "../src/math";
+import { add, average, divide, multiply, subtract } from "../src/math";
 
 test("add", () => expect(add(2, 3)).toBe(5));
 test("multiply", () => expect(multiply(2, 3)).toBe(6));
@@ -15,4 +15,9 @@ test("divide throws on division by zero", () => {
   expect(() => divide(1, 0)).toThrow("Division by zero");
   expect(() => divide(0, 0)).toThrow("Division by zero");
   expect(() => divide(1, -0)).toThrow("Division by zero");
+});
+
+test("average", () => {
+  expect(average([-1, 2, 3, 6])).toBe(2.5);
+  expect(average([])).toBe(0);
 });

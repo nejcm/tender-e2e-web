@@ -10,9 +10,10 @@ const categoryRows = (expenses: Expense[], currency: string) => {
   for (const { category, cents } of expenses) {
     totals.set(category, (totals.get(category) ?? 0) + cents);
   }
+  const largest = Math.max(1, ...totals.values());
   return [...totals]
     .sort((a, b) => b[1] - a[1])
-    .map(([category, cents]) => `<tr><td>${Bun.escapeHTML(category)}</td><td class="n">${formatMoney(cents, currency)}</td></tr>`)
+    .map(([category, cents]) => `<tr><td>${Bun.escapeHTML(category)}</td><td class="n">${formatMoney(cents, currency)}</td><td class="bar"><span style="width: ${Math.round((cents / largest) * 100)}%"></span></td></tr>`)
     .join("\n");
 };
 
@@ -27,6 +28,8 @@ body { font: 16px/1.5 system-ui; max-width: 48rem; margin: 2rem auto; padding: 0
 table { width: 100%; border-collapse: collapse }
 td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 .n { text-align: right; font-variant-numeric: tabular-nums }
+.bar { width: 50% }
+.bar span { display: block; height: .8em; background: #4a90d9 }
 </style>
 </head>
 <body>
@@ -45,7 +48,7 @@ td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 </table>
 <table>
 <caption>Totals by category</caption>
-<thead><tr><th>Category</th><th class="n">Total</th></tr></thead>
+<thead><tr><th>Category</th><th class="n">Total</th><th></th></tr></thead>
 <tbody>${categoryRows(expenses, currency)}</tbody>
 </table>
 <p><a href="/expenses.csv">Download CSV</a></p>

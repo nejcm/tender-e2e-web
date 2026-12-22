@@ -80,6 +80,14 @@ test("expenses can be exported as semicolon-delimited CSV", async () => {
   expect(await (await get("/")).text()).toContain('<a href="/expenses.csv">Download CSV</a>');
 });
 
+test("a category with no cents gets an empty bar, not NaN", async () => {
+  const { get, post } = app();
+  await post("/expenses", { ...coffee, amount: "0.001" });
+  const html = await (await get("/")).text();
+  expect(html).toContain('<td class="bar"><span style="width: 0%"></span></td>');
+  expect(html).not.toContain("NaN");
+});
+
 test("category totals follow the list, largest first", async () => {
   const { get, post } = app();
   await post("/expenses", coffee);
@@ -90,5 +98,7 @@ test("category totals follow the list, largest first", async () => {
   const html = await (await get("/")).text();
   const summary = html.split("</table>")[1];
   expect(summary).toContain("<caption>Totals by category</caption>");
-  expect(summary).toContain('<tbody><tr><td>food</td><td class="n">10.25 $</td></tr>\n<tr><td>bus &amp; rail</td><td class="n">9.00 $</td></tr></tbody>');
+  expect(summary).toContain(
+    '<tbody><tr><td>food</td><td class="n">10.25 $</td><td class="bar"><span style="width: 100%"></span></td></tr>\n<tr><td>bus &amp; rail</td><td class="n">9.00 $</td><td class="bar"><span style="width: 88%"></span></td></tr></tbody>',
+  );
 });

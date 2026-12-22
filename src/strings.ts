@@ -1,2 +1,1 @@
-// shortcut: only trims ASCII spaces, use a Unicode-aware trim when input is not ASCII
-export const trimSpaces = (s: string) => s.replace(/^ +| +$/g, "");
+export const trimSpaces = (s: string) => s.replace(/^[\p{Zs}\p{Zl}\p{Zp}]+|[\p{Zs}\p{Zl}\p{Zp}]+$/gu, "");

@@ -229,6 +229,12 @@ test("markup in expense fields is listed as text", async () => {
   expect(html).not.toContain("<img");
 });
 
+test("the main page ends with a footer line", async () => {
+  const { get } = app();
+  const html = await (await get("/")).text();
+  expect(html).toContain(`<footer><p>Made with Pocketbook ${new Date().getFullYear()}</p></footer>\n</body>`);
+});
+
 test("an amount with a thousands separator is stored in full", async () => {
   const { get, post } = app();
   expect((await post("/expenses", { ...coffee, description: "Rent", category: "home", amount: "1,250.00" })).status).toBe(303);

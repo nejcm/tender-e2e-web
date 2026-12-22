@@ -94,6 +94,7 @@ ${monthNav(month)}<table>
 <label>Currency <select name="currency">${currencies.map((c) => `<option${c === currency ? " selected" : ""}>${c}</option>`).join("")}</select></label>
 <button>Save</button>
 </form>
+<footer><p>Made with Pocketbook ${new Date().getFullYear()}</p></footer>
 </body>
 </html>`;
 

@@ -1,0 +1,11 @@
+agent: { name: claude, model: haiku }
+autoMerge: intelligent
+types:
+  - name: codex
+    match: { labels: ["agent:codex"] }
+    instructions: instructions/default.md
+    agent: { name: codex, effort: low }
+  - name: antigravity
+    match: { labels: ["agent:antigravity"] }
+    instructions: instructions/default.md
+    agent: { name: antigravity, effort: low }

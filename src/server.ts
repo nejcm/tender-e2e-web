@@ -1,0 +1,33 @@
+import { parseAmount } from "./money";
+import { page } from "./page";
+import { openStore, type Store } from "./store";
+
+const seeOther = () => new Response(null, { status: 303, headers: { location: "/" } });
+
+export const handler = (store: Store) => async (req: Request) => {
+  const { pathname } = new URL(req.url);
+  if (req.method === "GET" && pathname === "/") return new Response(page(store.list(), store.total()), { headers: { "content-type": "text/html; charset=utf-8" } });
+  if (req.method === "GET" && pathname === "/api/expenses") return Response.json(store.list());
+  if (req.method === "POST" && pathname === "/expenses") {
+    const f = await req.formData();
+    const text = (k: string) => String(f.get(k) ?? "").trim();
+    if (!text("date") || !text("description") || !text("category")) return new Response("Missing field", { status: 400 });
+    try {
+      store.add({ date: text("date"), description: text("description"), category: text("category"), cents: parseAmount(text("amount")) });
+    } catch (e) {
+      return new Response((e as Error).message, { status: 400 });
+    }
+    return seeOther();
+  }
+  const del = pathname.match(/^\/expenses\/(\d+)\/delete$/);
+  if (req.method === "POST" && del) {
+    store.remove(Number(del[1]));
+    return seeOther();
+  }
+  return new Response("Not found", { status: 404 });
+};
+
+if (import.meta.main) {
+  const server = Bun.serve({ port: Number(process.env.PORT ?? 3000), fetch: handler(openStore(process.env.DB ?? "pocketbook.db")) });
+  console.log(`Pocketbook on ${server.url}`);
+}

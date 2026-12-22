@@ -1,1 +1,1 @@
-{ "name": "tender-e2e-web", "private": true, "type": "module", "scripts": { "test": "bun test" } }
+{ "name": "tender-e2e-web", "private": true, "type": "module", "scripts": { "start": "bun src/server.ts", "test": "bun test" } }

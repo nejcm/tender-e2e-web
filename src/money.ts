@@ -1,6 +1,13 @@
+const dotDecimal = /^(?:[1-9]\d{0,2}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$|^0\.\d+$/;
+const commaDecimal = /^(?:[1-9]\d{0,2}(?:\.\d{3})+|\d+)(?:,\d{1,2})?$/;
+
 export const parseAmount = (text: string) => {
-  const n = parseFloat(text);
-  if (!Number.isFinite(n) || n <= 0) throw new Error("Amount must be a positive number");
+  let normalized: string;
+  if (dotDecimal.test(text)) normalized = text.replaceAll(",", "");
+  else if (commaDecimal.test(text)) normalized = text.replaceAll(".", "").replace(",", ".");
+  else throw new Error("Amount must be a positive number");
+  const n = Number(normalized);
+  if (n <= 0) throw new Error("Amount must be a positive number");
   return Math.round(n * 100);
 };
 

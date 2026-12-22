@@ -228,3 +228,10 @@ test("markup in expense fields is listed as text", async () => {
   expect(html).not.toContain("<script");
   expect(html).not.toContain("<img");
 });
+
+test("an amount with a thousands separator is stored in full", async () => {
+  const { get, post } = app();
+  expect((await post("/expenses", { ...coffee, description: "Rent", category: "home", amount: "1,250.00" })).status).toBe(303);
+  expect(await (await get("/api/expenses")).json()).toEqual([{ id: 1, date: "2026-12-01", description: "Rent", category: "home", cents: 125000 }]);
+  expect(await (await get("/")).text()).toContain('Total</th><th class="n">1,250.00 €');
+});

@@ -1,0 +1,17 @@
+agent: { name: claude, model: haiku, effort: low }
+autoMerge: intelligent
+types:
+  - name: agy
+    match: { labels: ["t:agy"] }
+    instructions: instructions/default.md
+    agent: antigravity
+  - name: codex
+    match: { labels: ["t:codex"] }
+    instructions: instructions/default.md
+    agent: { name: codex, effort: low }
+intake:
+  - name: shortcuts
+    run: .tender/intake/shortcuts.ts
+    every: 15m
+    labels: [shortcuts]
+    autoLabel: [{ file: src/strings.ts }]

@@ -4,4 +4,6 @@ export const chunk = <T>(xs: T[], size: number): T[][] => {
   return out;
 };
 
+export const sum = (xs: number[]) => xs.reduce((total, x) => total + x, 0);
+
 export const median = (xs: number[]) => [...xs].sort()[Math.floor(xs.length / 2)];

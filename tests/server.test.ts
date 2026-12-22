@@ -16,9 +16,12 @@ const coffee = { date: "2026-12-01", description: "Coffee", category: "food", am
 
 test("an added expense is listed with the total", async () => {
   const { get, post } = app();
+  expect(await (await get("/")).text()).toContain('Total</th><th class="n">0.00 €</th><th>(0 expenses)</th>');
   expect((await post("/expenses", coffee)).status).toBe(303);
   expect(await (await get("/api/expenses")).json()).toEqual([{ id: 1, date: "2026-12-01", description: "Coffee", category: "food", cents: 350 }]);
-  expect(await (await get("/")).text()).toContain('Total</th><th class="n">3.50 €');
+  expect(await (await get("/")).text()).toContain('Total</th><th class="n">3.50 €</th><th>(1 expense)</th>');
+  expect((await post("/expenses", { ...coffee, description: "Tea", amount: "2.00" })).status).toBe(303);
+  expect(await (await get("/")).text()).toContain('Total</th><th class="n">5.50 €</th><th>(2 expenses)</th>');
 });
 
 test("amounts default to euros and can be switched on the page", async () => {

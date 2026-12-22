@@ -6,3 +6,5 @@ export const divide = (a: number, b: number) => {
   if (b === 0) throw new Error("Division by zero");
   return a / b;
 };
+
+export const clampC = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi);

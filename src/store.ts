@@ -23,6 +23,8 @@ export const openStore = (file = ":memory:") => {
     },
     add: (e: Omit<Expense, "id">) =>
       db.query("INSERT INTO expenses (date, description, category, cents) VALUES (?, ?, ?, ?) RETURNING *").get(e.date, e.description, e.category, e.cents) as Expense,
+    update: (id: number, e: Omit<Expense, "id">) =>
+      db.query("UPDATE expenses SET date = ?, description = ?, category = ?, cents = ? WHERE id = ?").run(e.date, e.description, e.category, e.cents, id).changes,
     list: (month?: string) =>
       (month
         ? db.query("SELECT * FROM expenses WHERE substr(date, 1, 7) = ? ORDER BY date DESC, id DESC").all(month)

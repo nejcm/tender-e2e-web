@@ -161,3 +161,45 @@ test("month filter works with a few hundred rows", async () => {
   const allRows = await (await h(new Request("http://x/api/expenses"))).json();
   expect(allRows).toHaveLength(300);
 });
+
+test("Edit preloads the selected expense and saves it in place", async () => {
+  const { get, post } = app();
+  await post("/expenses", coffee);
+  await post("/expenses", { ...coffee, description: 'Tea "large" & milk' });
+  const list = await (await get("/")).text();
+  expect(list).toContain('href="/expenses/1/edit">Edit</a>');
+  expect(list).toContain('href="/expenses/2/edit">Edit</a>');
+  const path = "/expenses/2/edit";
+  const html = await (await get(path)).text();
+  expect(html).toContain('method="post" action="/expenses/2/edit"');
+  expect(html).toContain('value="2026-12-01"');
+  expect(html).toContain('value="Tea &quot;large&quot; &amp; milk"');
+  expect(html).toContain('value="food"');
+  expect(html).toContain('value="3.50"');
+  const res = await post(path, { date: "2026-11-30", description: " Bus ", category: "travel", amount: "2.15" });
+  expect(res.status).toBe(303);
+  expect(res.headers.get("location")).toBe("/");
+  expect(await (await get("/api/expenses")).json()).toEqual([
+    { id: 1, date: coffee.date, description: "Coffee", category: "food", cents: 350 },
+    { id: 2, date: "2026-11-30", description: "Bus", category: "travel", cents: 215 },
+  ]);
+  expect(await (await get("/")).text()).toContain('Total</th><th class="n">5.65');
+  const november = await (await get("/?m=2026-11")).text();
+  expect(november).toContain('href="/expenses/2/edit"');
+  expect(november).toContain('<td>travel</td><td class="n">2.15 €</td>');
+  expect(november).not.toContain("Coffee");
+});
+
+test("invalid edits leave the expense unchanged and missing IDs return 404", async () => {
+  const { get, post } = app();
+  await post("/expenses", coffee);
+  const path = "/expenses/1/edit";
+  for (const invalid of [{ date: "" }, { description: " " }, { category: "" }, { amount: "-1" }, { amount: "free" }]) {
+    expect((await post(path, { ...coffee, ...invalid })).status).toBe(400);
+  }
+  expect(await (await get("/expenses.csv")).text()).toContain("2026-12-01;Coffee;food;3.50");
+  await post("/expenses/1/delete");
+  expect((await get(path)).status).toBe(404);
+  expect((await post(path, coffee)).status).toBe(404);
+  expect(await (await get("/api/expenses")).json()).toEqual([]);
+});

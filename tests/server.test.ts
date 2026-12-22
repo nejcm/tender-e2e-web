@@ -233,6 +233,7 @@ test("the main page ends with a footer line", async () => {
   const { get } = app();
   const html = await (await get("/")).text();
   expect(html).toContain(`<footer><p>Made with Pocketbook ${new Date().getFullYear()}</p></footer>\n</body>`);
+  expect(html).toContain("footer { font-size: 0.8em }");
 });
 
 test("an amount with a thousands separator is stored in full", async () => {

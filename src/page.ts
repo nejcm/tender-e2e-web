@@ -55,6 +55,7 @@ table { width: 100%; border-collapse: collapse }
 td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 td form { display: inline }
 .n { text-align: right; font-variant-numeric: tabular-nums }
+footer { font-size: 0.8em }
 .bar { width: 50% }
 .bar span { display: block; height: .8em; background: #4a90d9 }
 .warn { color: #a40 }
@@ -114,6 +115,7 @@ table { width: 100%; border-collapse: collapse }
 td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 td form { display: inline }
 .n { text-align: right; font-variant-numeric: tabular-nums }
+footer { font-size: 0.8em }
 .warn { color: #a40 }
 </style>
 </head>

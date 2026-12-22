@@ -55,7 +55,7 @@ ${edit ? '<button>Save</button> <a href="/">Cancel</a>' : "<button>Add</button>"
 ${monthNav(month)}<table>
 <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead>
 <tbody>${expenses.map((e) => row(e, currency)).join("\n")}</tbody>
-<tfoot><tr><th colspan="3">Total</th><th class="n">${formatMoney(total, currency)}</th><th></th></tr></tfoot>
+<tfoot><tr><th colspan="3">Total</th><th class="n">${formatMoney(total, currency)}</th><th>(${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"})</th></tr></tfoot>
 </table>
 <table>
 <caption>Totals by category</caption>

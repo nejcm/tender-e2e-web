@@ -16,7 +16,20 @@ const categoryRows = (expenses: Expense[], currency: string) => {
     .join("\n");
 };
 
-export const page = (expenses: Expense[], total: number, currency: string) => `<!doctype html>
+const shiftMonth = (month: string, delta: number) => {
+  const [y, m] = month.split("-").map(Number);
+  const total = y * 12 + (m - 1) + delta;
+  const ny = Math.floor(total / 12);
+  const nm = (((total % 12) + 12) % 12) + 1;
+  return `${String(ny).padStart(4, "0")}-${String(nm).padStart(2, "0")}`;
+};
+
+const monthNav = (month?: string) =>
+  month
+    ? `<nav><a href="/?m=${shiftMonth(month, -1)}">Previous</a> ${month} <a href="/?m=${shiftMonth(month, 1)}">Next</a> <a href="/">All</a></nav>\n`
+    : "";
+
+export const page = (expenses: Expense[], total: number, currency: string, month?: string) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -38,7 +51,7 @@ td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 <input name="amount" required placeholder="0.00" aria-label="Amount">
 <button>Add</button>
 </form>
-<table>
+${monthNav(month)}<table>
 <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead>
 <tbody>${expenses.map((e) => row(e, currency)).join("\n")}</tbody>
 <tfoot><tr><th colspan="3">Total</th><th class="n">${formatMoney(total, currency)}</th><th></th></tr></tfoot>

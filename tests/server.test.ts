@@ -92,3 +92,72 @@ test("category totals follow the list, largest first", async () => {
   expect(summary).toContain("<caption>Totals by category</caption>");
   expect(summary).toContain('<tbody><tr><td>food</td><td class="n">10.25 $</td></tr>\n<tr><td>bus &amp; rail</td><td class="n">9.00 $</td></tr></tbody>');
 });
+
+test("expenses can be filtered by month with previous/next links", async () => {
+  const { get, post } = app();
+  await post("/expenses", { date: "2025-03-15", description: "Mar 2025", category: "misc", amount: "7.00" });
+  await post("/expenses", { date: "2026-02-28", description: "Feb", category: "misc", amount: "10.00" });
+  await post("/expenses", { date: "2026-03-01", description: "Mar A", category: "food", amount: "4.50" });
+  await post("/expenses", { date: "2026-03-31", description: "Mar B", category: "food", amount: "5.50" });
+  await post("/expenses", { date: "2026-04-01", description: "Apr", category: "misc", amount: "20.00" });
+
+  const marHtml = await (await get("/?m=2026-03")).text();
+  expect(marHtml).toContain("Mar A");
+  expect(marHtml).toContain("Mar B");
+  expect(marHtml).not.toContain("Mar 2025");
+  expect(marHtml).not.toContain("Feb");
+  expect(marHtml).not.toContain("Apr");
+  expect(marHtml).toContain('Total</th><th class="n">10.00');
+  expect(marHtml).toContain('<a href="/?m=2026-02">Previous</a>');
+  expect(marHtml).toContain('<a href="/?m=2026-04">Next</a>');
+  expect(marHtml).toContain('<a href="/">All</a>');
+
+  const marApi = await (await get("/api/expenses?m=2026-03")).json();
+  expect(marApi.map((e: { description: string }) => e.description)).toEqual(["Mar B", "Mar A"]);
+
+  // Year boundaries
+  const janHtml = await (await get("/?m=2026-01")).text();
+  expect(janHtml).toContain('<a href="/?m=2025-12">Previous</a>');
+  expect(janHtml).toContain('<a href="/?m=2026-02">Next</a>');
+  expect(janHtml).toContain('Total</th><th class="n">0.00');
+
+  const decHtml = await (await get("/?m=2026-12")).text();
+  expect(decHtml).toContain('<a href="/?m=2026-11">Previous</a>');
+  expect(decHtml).toContain('<a href="/?m=2027-01">Next</a>');
+
+  // No month or invalid month shows everything
+  for (const path of ["/", "/?m=", "/?m=2026-13", "/?m=invalid"]) {
+    const html = await (await get(path)).text();
+    expect(html).toContain("Mar 2025");
+    expect(html).toContain("Mar A");
+    expect(html).toContain("Apr");
+    expect(html).toContain('Total</th><th class="n">47.00');
+    expect(html).not.toContain("<nav>");
+  }
+});
+
+test("month filter works with a few hundred rows", async () => {
+  const store = openStore();
+  const h = handler(store);
+  const months = ["2026-01", "2026-02", "2026-03", "2026-04"];
+  for (let i = 0; i < 300; i++) {
+    const month = months[i % months.length];
+    const day = String((i % 28) + 1).padStart(2, "0");
+    store.add({ date: `${month}-${day}`, description: `Item ${i}`, category: "bulk", cents: 100 + (i % 10) });
+  }
+
+  const marRows = await (await h(new Request("http://x/api/expenses?m=2026-03"))).json();
+  expect(marRows).toHaveLength(75);
+  expect(marRows.every((e: { date: string }) => e.date.startsWith("2026-03-"))).toBe(true);
+
+  const expectedMarTotal = marRows.reduce((sum: number, e: { cents: number }) => sum + e.cents, 0);
+  const marHtml = await (await h(new Request("http://x/?m=2026-03"))).text();
+  expect(marHtml).toContain(`Total</th><th class="n">${(expectedMarTotal / 100).toFixed(2)}`);
+  expect((marHtml.match(/<tr><td>2026-03-/g) ?? []).length).toBe(75);
+  expect(marHtml).not.toContain("<tr><td>2026-01-");
+  expect(marHtml).not.toContain("<tr><td>2026-02-");
+  expect(marHtml).not.toContain("<tr><td>2026-04-");
+
+  const allRows = await (await h(new Request("http://x/api/expenses"))).json();
+  expect(allRows).toHaveLength(300);
+});

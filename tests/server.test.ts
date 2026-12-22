@@ -1,4 +1,7 @@
 import { expect, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { handler } from "../src/server";
 import { openStore } from "../src/store";
 
@@ -15,7 +18,35 @@ test("an added expense is listed with the total", async () => {
   const { get, post } = app();
   expect((await post("/expenses", coffee)).status).toBe(303);
   expect(await (await get("/api/expenses")).json()).toEqual([{ id: 1, date: "2026-12-01", description: "Coffee", category: "food", cents: 350 }]);
-  expect(await (await get("/")).text()).toContain('Total</th><th class="n">3.50');
+  expect(await (await get("/")).text()).toContain('Total</th><th class="n">3.50 €');
+});
+
+test("amounts default to euros and can be switched on the page", async () => {
+  const { get, post } = app();
+  await post("/expenses", coffee);
+  expect(await (await get("/")).text()).toContain('<option selected>EUR</option>');
+  expect((await post("/settings/currency", { currency: "USD" })).status).toBe(303);
+  const html = await (await get("/")).text();
+  expect(html).toContain('<option selected>USD</option>');
+  expect(html.indexOf("<select")).toBeGreaterThan(html.indexOf("Download CSV"));
+  expect(html).toContain('class="n">3.50 $</td>');
+  expect(html).toContain('Total</th><th class="n">3.50 $');
+  await post("/settings/currency", { currency: "GBP" });
+  expect(await (await get("/")).text()).toContain('<option selected>GBP</option>');
+});
+
+test("the chosen currency survives a restart", async () => {
+  const file = join(mkdtempSync(join(tmpdir(), "pocketbook-")), "test.db");
+  const first = handler(openStore(file));
+  await first(new Request("http://x/settings/currency", { method: "POST", body: new URLSearchParams({ currency: "USD" }) }));
+  const restarted = handler(openStore(file));
+  expect(await (await restarted(new Request("http://x/"))).text()).toContain('<option selected>USD</option>');
+});
+
+test("an unknown currency is refused", async () => {
+  const { get, post } = app();
+  expect((await post("/settings/currency", { currency: "XXX" })).status).toBe(400);
+  expect(await (await get("/")).text()).toContain('<option selected>EUR</option>');
 });
 
 test("a bad amount is refused", async () => {

@@ -5,3 +5,11 @@ export const parseAmount = (text: string) => {
 };
 
 export const formatAmount = (cents: number) => (cents / 100).toFixed(2);
+
+export const currencies = ["EUR", "USD", "GBP"] as const;
+export const defaultCurrency = "EUR";
+
+export const formatMoney = (cents: number, currency: string) => {
+  const symbol = new Intl.NumberFormat("en", { style: "currency", currency }).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
+  return `${new Intl.NumberFormat("en", { minimumFractionDigits: 2 }).format(cents / 100)} ${symbol}`;
+};

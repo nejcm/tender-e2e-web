@@ -1,4 +1,4 @@
-import { formatAmount, parseAmount } from "./money";
+import { currencies, formatAmount, parseAmount } from "./money";
 import { page } from "./page";
 import { openStore, type Expense, type Store } from "./store";
 
@@ -9,7 +9,13 @@ const expensesCsv = (expenses: Expense[]) =>
 
 export const handler = (store: Store) => async (req: Request) => {
   const { pathname } = new URL(req.url);
-  if (req.method === "GET" && pathname === "/") return new Response(page(store.list(), store.total()), { headers: { "content-type": "text/html; charset=utf-8" } });
+  if (req.method === "GET" && pathname === "/") return new Response(page(store.list(), store.total(), store.currency()), { headers: { "content-type": "text/html; charset=utf-8" } });
+  if (req.method === "POST" && pathname === "/settings/currency") {
+    const code = String((await req.formData()).get("currency") ?? "");
+    if (!(currencies as readonly string[]).includes(code)) return new Response("Unknown currency", { status: 400 });
+    store.setCurrency(code);
+    return seeOther();
+  }
   if (req.method === "GET" && pathname === "/api/expenses") return Response.json(store.list());
   if (req.method === "GET" && pathname === "/expenses.csv") {
     return new Response(expensesCsv(store.list()), {

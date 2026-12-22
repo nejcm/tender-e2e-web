@@ -1,11 +1,11 @@
-import { formatAmount } from "./money";
+import { currencies, formatMoney } from "./money";
 import type { Expense } from "./store";
 
-const row = (e: Expense) =>
-  `<tr><td>${e.date}</td><td>${e.description}</td><td>${e.category}</td><td class="n">${formatAmount(e.cents)}</td>
+const row = (e: Expense, currency: string) =>
+  `<tr><td>${e.date}</td><td>${e.description}</td><td>${e.category}</td><td class="n">${formatMoney(e.cents, currency)}</td>
 <td><form method="post" action="/expenses/${e.id}/delete"><button>Delete</button></form></td></tr>`;
 
-export const page = (expenses: Expense[], total: number) => `<!doctype html>
+export const page = (expenses: Expense[], total: number, currency: string) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -29,9 +29,13 @@ td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 </form>
 <table>
 <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead>
-<tbody>${expenses.map(row).join("\n")}</tbody>
-<tfoot><tr><th colspan="3">Total</th><th class="n">${formatAmount(total)}</th><th></th></tr></tfoot>
+<tbody>${expenses.map((e) => row(e, currency)).join("\n")}</tbody>
+<tfoot><tr><th colspan="3">Total</th><th class="n">${formatMoney(total, currency)}</th><th></th></tr></tfoot>
 </table>
 <p><a href="/expenses.csv">Download CSV</a></p>
+<form method="post" action="/settings/currency">
+<label>Currency <select name="currency">${currencies.map((c) => `<option${c === currency ? " selected" : ""}>${c}</option>`).join("")}</select></label>
+<button>Save</button>
+</form>
 </body>
 </html>`;

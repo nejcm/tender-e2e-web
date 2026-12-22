@@ -1,4 +1,5 @@
 import { Database } from "bun:sqlite";
+import { defaultCurrency } from "./money";
 
 export type Expense = { id: number; date: string; description: string; category: string; cents: number };
 
@@ -11,7 +12,15 @@ export const openStore = (file = ":memory:") => {
     category TEXT NOT NULL,
     cents INTEGER NOT NULL
   )`);
+  db.run(`CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`);
   return {
+    currency: () => (db.query("SELECT value FROM settings WHERE key = 'currency'").get() as { value: string } | null)?.value ?? defaultCurrency,
+    setCurrency: (code: string) => {
+      db.query("INSERT INTO settings (key, value) VALUES ('currency', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(code);
+    },
     add: (e: Omit<Expense, "id">) =>
       db.query("INSERT INTO expenses (date, description, category, cents) VALUES (?, ?, ?, ?) RETURNING *").get(e.date, e.description, e.category, e.cents) as Expense,
     list: () => db.query("SELECT * FROM expenses ORDER BY date DESC, id DESC").all() as Expense[],

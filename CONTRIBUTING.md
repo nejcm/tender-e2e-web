@@ -39,9 +39,13 @@ CI runs `bun test` on every pull request and push to `main`.
 ## Project layout
 
 - `src/server.ts` — HTTP routes, request validation, CSV export, and server entrypoint.
-- `src/store.ts` — SQLite schema (`expenses`, `settings`) and database queries.
-- `src/page.ts` — Server-rendered HTML page, category totals, and month navigation.
+- `src/store.ts` — SQLite schema (`expenses`, `settings`, `budgets`, `recurring`) and database queries, including adding due recurring expenses.
+- `src/page.ts` — Server-rendered HTML pages: the main page (category totals, month navigation, budget warnings, recurring items) and the monthly report.
+- `src/months.ts` — Month and date helpers for budgets, recurring expenses and reports.
+- `src/report.ts` — Monthly report: totals and per-category comparison with the previous month and budgets.
 - `src/money.ts` — Amount parsing (stored as integer cents), supported currencies, and formatting.
 - `src/math.ts` — Number helper functions.
 - `tests/server.test.ts` — Integration tests for routes, HTML output, CSV export, and persistence.
 - `tests/math.test.ts` — Unit tests for `src/math.ts`.
+- `tests/recurring.test.ts` — Recurring expense catch-up against a SQLite file.
+- `tests/report.test.ts` — Unit tests for the monthly report.

@@ -219,10 +219,10 @@ test("invalid edits leave the expense unchanged and missing IDs return 404", asy
 
 test("markup in expense fields is listed as text", async () => {
   const { get, post } = app();
-  await post("/expenses", { ...coffee, date: "<b>date</b>", description: '<script>alert("x")</script>', category: "<img src=x onerror=alert(1)> & 'co'" });
+  await post("/expenses", { ...coffee, description: '<script>alert("x")</script>', category: "<img src=x onerror=alert(1)> & 'co'" });
   const html = await (await get("/")).text();
   expect(html).toContain(
-    "<tr><td>&lt;b&gt;date&lt;/b&gt;</td><td>&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;</td><td>&lt;img src=x onerror=alert(1)&gt; &amp; &#x27;co&#x27;</td>",
+    "<tr><td>2026-12-01</td><td>&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;</td><td>&lt;img src=x onerror=alert(1)&gt; &amp; &#x27;co&#x27;</td>",
   );
   expect(html).not.toContain("<b>");
   expect(html).not.toContain("<script");
@@ -234,4 +234,84 @@ test("an amount with a thousands separator is stored in full", async () => {
   expect((await post("/expenses", { ...coffee, description: "Rent", category: "home", amount: "1,250.00" })).status).toBe(303);
   expect(await (await get("/api/expenses")).json()).toEqual([{ id: 1, date: "2026-12-01", description: "Rent", category: "home", cents: 125000 }]);
   expect(await (await get("/")).text()).toContain('Total</th><th class="n">1,250.00 €');
+});
+
+const appOn = (today: Date) => {
+  const h = handler(openStore(), () => today);
+  return {
+    get: (path: string) => h(new Request(`http://x${path}`)),
+    post: (path: string, form: Record<string, string> = {}) => h(new Request(`http://x${path}`, { method: "POST", body: new URLSearchParams(form) })),
+    api: (method: string, path: string, body?: unknown) =>
+      h(new Request(`http://x${path}`, { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) })),
+  };
+};
+const march = new Date(2026, 2, 15);
+
+test("the page warns by how much a category is over its budget this month", async () => {
+  const { get, post } = appOn(march);
+  await post("/expenses", { date: "2026-03-03", description: "Dinner", category: "food", amount: "12.50" });
+  await post("/expenses", { date: "2026-03-04", description: "Bread", category: "groceries", amount: "4" });
+  expect((await post("/budgets", { category: "food", amount: "10", month: "2026-03" })).status).toBe(303);
+  expect((await post("/budgets", { category: "groceries", amount: "5", month: "2026-03" })).headers.get("location")).toBe("/reports/2026-03");
+  expect(await (await get("/")).text()).toContain("food: 2.50 € over (spent 12.50 € of 10.00 €)");
+  expect(await (await get("/")).text()).not.toContain("groceries: ");
+});
+
+test("the page shows no warning while under budget", async () => {
+  const { get, post } = appOn(march);
+  await post("/expenses", { date: "2026-03-03", description: "Dinner", category: "food", amount: "3" });
+  await post("/budgets", { category: "food", amount: "10", month: "2026-03" });
+  expect(await (await get("/")).text()).not.toContain("Over budget");
+});
+
+test("a month report compares with the month before and the budget", async () => {
+  const { get, post } = appOn(march);
+  await post("/expenses", { date: "2026-02-10", description: "Dinner", category: "food", amount: "8" });
+  await post("/expenses", { date: "2026-03-03", description: "Dinner", category: "food", amount: "12" });
+  await post("/budgets", { category: "food", amount: "10", month: "2026-03" });
+  const body = await (await get("/api/reports/2026-03")).json();
+  expect(body.cents).toBe(1200);
+  expect(body.previousCents).toBe(800);
+  expect(body.budgetCents).toBe(1000);
+  expect(body.rows).toEqual([{ category: "food", cents: 1200, previousCents: 800, budgetCents: 1000, overCents: 200 }]);
+  expect(await (await get("/reports/2026-03")).text()).toContain("<h1>Report 2026-03</h1>");
+  expect((await get("/reports/2026-13")).status).toBe(404);
+  expect((await get("/api/reports/2026-13")).status).toBe(400);
+});
+
+test("budgets can be set and cleared through the JSON API", async () => {
+  const { api } = appOn(march);
+  expect((await api("POST", "/api/budgets", { category: "food", amount: "10" })).status).toBe(200);
+  expect(await (await api("GET", "/api/budgets")).json()).toEqual([{ category: "food", cents: 1000 }]);
+  expect((await api("POST", "/api/budgets", { category: "food", amount: "0" })).status).toBe(200);
+  expect(await (await api("GET", "/api/budgets")).json()).toEqual([]);
+  expect((await api("POST", "/api/budgets", { category: "food" })).status).toBe(400);
+  expect((await api("POST", "/api/budgets", null)).status).toBe(400);
+});
+
+test("a recurring expense is added on each read, and stops when deleted", async () => {
+  const { get, api, post } = appOn(march);
+  const created = await api("POST", "/api/recurring", { description: "Rent", category: "home", date: "2026-01-05", amount: "900" });
+  expect(created.status).toBe(201);
+  expect((await get("/api/expenses")).status).toBe(200);
+  const expenses = await (await get("/api/expenses")).json();
+  expect(expenses.map((e: { date: string }) => e.date)).toEqual(["2026-03-05", "2026-02-05", "2026-01-05"]);
+  expect(await (await get("/")).text()).toContain("Rent");
+
+  expect((await api("DELETE", "/api/recurring/1")).status).toBe(204);
+  expect(await (await api("GET", "/api/recurring")).json()).toEqual([]);
+  expect((await api("DELETE", "/api/recurring/1")).status).toBe(404);
+  expect((await post("/recurring/1/delete")).status).toBe(404);
+});
+
+test("a recurring expense can be added from the page", async () => {
+  const { post } = appOn(march);
+  expect((await post("/recurring", { date: "2026-03-01", description: "Streaming", category: "fun", amount: "9.99" })).status).toBe(303);
+  expect((await post("/recurring", { date: "2026-02-30", description: "Streaming", category: "fun", amount: "9.99" })).status).toBe(400);
+});
+
+test("dates must be real YYYY-MM-DD dates", async () => {
+  const { post } = appOn(march);
+  expect((await post("/expenses", { date: "2026-02-30", description: "Coffee", category: "food", amount: "3.50" })).status).toBe(400);
+  expect((await post("/expenses", { date: "03/04/2026", description: "Coffee", category: "food", amount: "3.50" })).status).toBe(400);
 });

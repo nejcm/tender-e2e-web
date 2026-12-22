@@ -2,7 +2,7 @@ import { currencies, formatAmount, formatMoney } from "./money";
 import type { Expense } from "./store";
 
 const row = (e: Expense, currency: string) =>
-  `<tr><td>${e.date}</td><td>${e.description}</td><td>${e.category}</td><td class="n">${formatMoney(e.cents, currency)}</td>
+  `<tr><td>${Bun.escapeHTML(e.date)}</td><td>${Bun.escapeHTML(e.description)}</td><td>${Bun.escapeHTML(e.category)}</td><td class="n">${formatMoney(e.cents, currency)}</td>
 <td><a href="/expenses/${e.id}/edit">Edit</a> <form method="post" action="/expenses/${e.id}/delete"><button>Delete</button></form></td></tr>`;
 
 const categoryRows = (expenses: Expense[], currency: string) => {

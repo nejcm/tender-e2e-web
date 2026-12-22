@@ -20,10 +20,6 @@ td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 </head>
 <body>
 <h1>Pocketbook</h1>
-<form method="post" action="/settings/currency">
-<label>Currency <select name="currency">${currencies.map((c) => `<option${c === currency ? " selected" : ""}>${c}</option>`).join("")}</select></label>
-<button>Save</button>
-</form>
 <form method="post" action="/expenses">
 <input name="date" type="date" required aria-label="Date">
 <input name="description" required placeholder="Description" aria-label="Description">
@@ -37,5 +33,9 @@ td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 <tfoot><tr><th colspan="3">Total</th><th class="n">${formatMoney(total, currency)}</th><th></th></tr></tfoot>
 </table>
 <p><a href="/expenses.csv">Download CSV</a></p>
+<form method="post" action="/settings/currency">
+<label>Currency <select name="currency">${currencies.map((c) => `<option${c === currency ? " selected" : ""}>${c}</option>`).join("")}</select></label>
+<button>Save</button>
+</form>
 </body>
 </html>`;

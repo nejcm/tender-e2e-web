@@ -18,7 +18,7 @@ test("an added expense is listed with the total", async () => {
   const { get, post } = app();
   expect((await post("/expenses", coffee)).status).toBe(303);
   expect(await (await get("/api/expenses")).json()).toEqual([{ id: 1, date: "2026-12-01", description: "Coffee", category: "food", cents: 350 }]);
-  expect(await (await get("/")).text()).toContain('Total</th><th class="n">€3.50');
+  expect(await (await get("/")).text()).toContain('Total</th><th class="n">3.50 €');
 });
 
 test("amounts default to euros and can be switched on the page", async () => {
@@ -28,8 +28,9 @@ test("amounts default to euros and can be switched on the page", async () => {
   expect((await post("/settings/currency", { currency: "USD" })).status).toBe(303);
   const html = await (await get("/")).text();
   expect(html).toContain('<option selected>USD</option>');
-  expect(html).toContain('class="n">$3.50</td>');
-  expect(html).toContain('Total</th><th class="n">$3.50');
+  expect(html.indexOf("<select")).toBeGreaterThan(html.indexOf("Download CSV"));
+  expect(html).toContain('class="n">3.50 $</td>');
+  expect(html).toContain('Total</th><th class="n">3.50 $');
   await post("/settings/currency", { currency: "GBP" });
   expect(await (await get("/")).text()).toContain('<option selected>GBP</option>');
 });

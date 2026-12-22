@@ -1,13 +1,21 @@
-import { parseAmount } from "./money";
+import { formatAmount, parseAmount } from "./money";
 import { page } from "./page";
-import { openStore, type Store } from "./store";
+import { openStore, type Expense, type Store } from "./store";
 
 const seeOther = () => new Response(null, { status: 303, headers: { location: "/" } });
+const csvCell = (value: string) => (/[;,"\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+const expensesCsv = (expenses: Expense[]) =>
+  ["date;description;category;amount", ...expenses.map((e) => [e.date, e.description, e.category, formatAmount(e.cents)].map(csvCell).join(";"))].join("\n") + "\n";
 
 export const handler = (store: Store) => async (req: Request) => {
   const { pathname } = new URL(req.url);
   if (req.method === "GET" && pathname === "/") return new Response(page(store.list(), store.total()), { headers: { "content-type": "text/html; charset=utf-8" } });
   if (req.method === "GET" && pathname === "/api/expenses") return Response.json(store.list());
+  if (req.method === "GET" && pathname === "/expenses.csv") {
+    return new Response(expensesCsv(store.list()), {
+      headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="expenses.csv"' },
+    });
+  }
   if (req.method === "POST" && pathname === "/expenses") {
     const f = await req.formData();
     const text = (k: string) => String(f.get(k) ?? "").trim();

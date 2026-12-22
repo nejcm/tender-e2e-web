@@ -29,3 +29,22 @@ test("a deleted expense is gone", async () => {
   await post("/expenses/1/delete");
   expect(await (await get("/api/expenses")).json()).toEqual([]);
 });
+
+test("expenses can be exported as semicolon-delimited CSV", async () => {
+  const { get, post } = app();
+  expect(await (await get("/expenses.csv")).text()).toBe("date;description;category;amount\n");
+
+  await post("/expenses", coffee);
+  await post("/expenses", { date: "2026-12-02", description: "Lunch; dinner", category: "food;drink", amount: "12.5" });
+  await post("/expenses", { date: "2026-12-03", description: 'Coffee "large"', category: "food", amount: "4" });
+  await post("/expenses", { date: "2026-12-04", description: "Bread, butter\nmilk", category: "groceries", amount: "5.25" });
+
+  const res = await get("/expenses.csv");
+  expect(res.status).toBe(200);
+  expect(res.headers.get("content-type")).toBe("text/csv; charset=utf-8");
+  expect(res.headers.get("content-disposition")).toBe('attachment; filename="expenses.csv"');
+  expect(await res.text()).toBe(
+    'date;description;category;amount\n2026-12-04;"Bread, butter\nmilk";groceries;5.25\n2026-12-03;"Coffee ""large""";food;4.00\n2026-12-02;"Lunch; dinner";"food;drink";12.50\n2026-12-01;Coffee;food;3.50\n',
+  );
+  expect(await (await get("/")).text()).toContain('<a href="/expenses.csv">Download CSV</a>');
+});

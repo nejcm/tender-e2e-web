@@ -1,9 +1,9 @@
-import { currencies, formatMoney } from "./money";
+import { currencies, formatAmount, formatMoney } from "./money";
 import type { Expense } from "./store";
 
 const row = (e: Expense, currency: string) =>
   `<tr><td>${e.date}</td><td>${e.description}</td><td>${e.category}</td><td class="n">${formatMoney(e.cents, currency)}</td>
-<td><form method="post" action="/expenses/${e.id}/delete"><button>Delete</button></form></td></tr>`;
+<td><a href="/expenses/${e.id}/edit">Edit</a> <form method="post" action="/expenses/${e.id}/delete"><button>Delete</button></form></td></tr>`;
 
 const categoryRows = (expenses: Expense[], currency: string) => {
   const totals = new Map<string, number>();
@@ -29,7 +29,7 @@ const monthNav = (month?: string) =>
     ? `<nav><a href="/?m=${shiftMonth(month, -1)}">Previous</a> ${month} <a href="/?m=${shiftMonth(month, 1)}">Next</a> <a href="/">All</a></nav>\n`
     : "";
 
-export const page = (expenses: Expense[], total: number, currency: string, month?: string) => `<!doctype html>
+export const page = (expenses: Expense[], total: number, currency: string, month?: string, edit?: Expense) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -39,17 +39,18 @@ export const page = (expenses: Expense[], total: number, currency: string, month
 body { font: 16px/1.5 system-ui; max-width: 48rem; margin: 2rem auto; padding: 0 1rem }
 table { width: 100%; border-collapse: collapse }
 td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
+td form { display: inline }
 .n { text-align: right; font-variant-numeric: tabular-nums }
 </style>
 </head>
 <body>
 <h1>Pocketbook</h1>
-<form method="post" action="/expenses">
-<input name="date" type="date" required aria-label="Date">
-<input name="description" required placeholder="Description" aria-label="Description">
-<input name="category" required placeholder="Category" aria-label="Category">
-<input name="amount" required placeholder="0.00" aria-label="Amount">
-<button>Add</button>
+<form method="post" action="${edit ? `/expenses/${edit.id}/edit` : "/expenses"}">
+<input name="date" type="date" required aria-label="Date" value="${Bun.escapeHTML(edit?.date ?? "")}">
+<input name="description" required placeholder="Description" aria-label="Description" value="${Bun.escapeHTML(edit?.description ?? "")}">
+<input name="category" required placeholder="Category" aria-label="Category" value="${Bun.escapeHTML(edit?.category ?? "")}">
+<input name="amount" required placeholder="0.00" aria-label="Amount" value="${edit ? formatAmount(edit.cents) : ""}">
+${edit ? '<button>Save</button> <a href="/">Cancel</a>' : "<button>Add</button>"}
 </form>
 ${monthNav(month)}<table>
 <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead>

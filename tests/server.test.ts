@@ -281,6 +281,7 @@ test("a month report compares with the month before and the budget", async () =>
   expect(body.budgetCents).toBe(1000);
   expect(body.rows).toEqual([{ category: "food", cents: 1200, previousCents: 800, budgetCents: 1000, overCents: 200 }]);
   expect(await (await get("/reports/2026-03")).text()).toContain("<h1>Report 2026-03</h1>");
+  expect(await (await get("/reports/2026-03")).text()).toContain(`<footer><p>Made with Pocketbook ${new Date().getFullYear()}</p></footer>\n</body>`);
   expect((await get("/reports/2026-13")).status).toBe(404);
   expect((await get("/api/reports/2026-13")).status).toBe(400);
 });

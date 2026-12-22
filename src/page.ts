@@ -3,6 +3,8 @@ import { currencies, formatAmount, formatMoney } from "./money";
 import type { Report, ReportRow } from "./report";
 import type { Expense, Recurring } from "./store";
 
+const footer = `<footer><p>Made with Pocketbook ${new Date().getFullYear()}</p></footer>`;
+
 const row = (e: Expense, currency: string) =>
   `<tr><td>${Bun.escapeHTML(e.date)}</td><td>${Bun.escapeHTML(e.description)}</td><td>${Bun.escapeHTML(e.category)}</td><td class="n">${formatMoney(e.cents, currency)}</td>
 <td><a href="/expenses/${e.id}/edit">Edit</a> <form method="post" action="/expenses/${e.id}/delete"><button>Delete</button></form></td></tr>`;
@@ -94,7 +96,7 @@ ${monthNav(month)}<table>
 <label>Currency <select name="currency">${currencies.map((c) => `<option${c === currency ? " selected" : ""}>${c}</option>`).join("")}</select></label>
 <button>Save</button>
 </form>
-<footer><p>Made with Pocketbook ${new Date().getFullYear()}</p></footer>
+${footer}
 </body>
 </html>`;
 
@@ -135,6 +137,7 @@ td form { display: inline }
 <input name="amount" required placeholder="0.00 (0 clears)" aria-label="Monthly budget">
 <button>Set budget</button>
 </form>
+${footer}
 </body>
 </html>`;
 };

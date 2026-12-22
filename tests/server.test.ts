@@ -79,3 +79,16 @@ test("expenses can be exported as semicolon-delimited CSV", async () => {
   );
   expect(await (await get("/")).text()).toContain('<a href="/expenses.csv">Download CSV</a>');
 });
+
+test("category totals follow the list, largest first", async () => {
+  const { get, post } = app();
+  await post("/expenses", coffee);
+  await post("/expenses", { ...coffee, amount: "6.75" });
+  await post("/expenses", { ...coffee, category: "bus & rail", amount: "9" });
+  await post("/settings/currency", { currency: "USD" });
+
+  const html = await (await get("/")).text();
+  const summary = html.split("</table>")[1];
+  expect(summary).toContain("<caption>Totals by category</caption>");
+  expect(summary).toContain('<tbody><tr><td>food</td><td class="n">10.25 $</td></tr>\n<tr><td>bus &amp; rail</td><td class="n">9.00 $</td></tr></tbody>');
+});

@@ -216,3 +216,15 @@ test("invalid edits leave the expense unchanged and missing IDs return 404", asy
   expect((await post(path, coffee)).status).toBe(404);
   expect(await (await get("/api/expenses")).json()).toEqual([]);
 });
+
+test("markup in expense fields is listed as text", async () => {
+  const { get, post } = app();
+  await post("/expenses", { ...coffee, date: "<b>date</b>", description: '<script>alert("x")</script>', category: "<img src=x onerror=alert(1)> & 'co'" });
+  const html = await (await get("/")).text();
+  expect(html).toContain(
+    "<tr><td>&lt;b&gt;date&lt;/b&gt;</td><td>&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;</td><td>&lt;img src=x onerror=alert(1)&gt; &amp; &#x27;co&#x27;</td>",
+  );
+  expect(html).not.toContain("<b>");
+  expect(html).not.toContain("<script");
+  expect(html).not.toContain("<img");
+});

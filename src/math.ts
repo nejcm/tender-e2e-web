@@ -7,5 +7,7 @@ export const divide = (a: number, b: number) => {
   return a / b;
 };
 
+export const sum = (ns: number[]) => ns.reduce(add, 0);
+
 export const average = (ns: number[]) =>
-  ns.length === 0 ? 0 : ns.reduce(add, 0) / ns.length;
+  ns.length === 0 ? 0 : sum(ns) / ns.length;

@@ -7,4 +7,7 @@ export const divide = (a: number, b: number) => {
   return a / b;
 };
 
-export const isEven = (n: number) => Number.isInteger(n) && n % 2 === 0;
+export const isEven = (n: number) => {
+  if (Number.isNaN(n)) return false;
+  return Number.isInteger(n) && n % 2 === 0;
+};

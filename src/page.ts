@@ -32,5 +32,6 @@ td, th { padding: .4rem; border-bottom: 1px solid #ddd; text-align: left }
 <tbody>${expenses.map(row).join("\n")}</tbody>
 <tfoot><tr><th colspan="3">Total</th><th class="n">${formatAmount(total)}</th><th></th></tr></tfoot>
 </table>
+<p><a href="/expenses.csv">Download CSV</a></p>
 </body>
 </html>`;

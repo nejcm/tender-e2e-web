@@ -10,7 +10,7 @@ CI: .github/workflows/ci.yml runs the tests on every pull request.
 
 `src/money.ts` parses and formats amounts (stored in cents), `src/store.ts` is the SQLite store, `src/server.ts` the routes, `src/page.ts` the HTML page. `src/math.ts` holds number helpers.
 
-Soak check (200 `GET /` requests): average response time 0.07 ms.
+Soak check (200 `GET /` requests): average response time 0.07 ms. It is a rough check, not a benchmark.
 
 ## Budgets, recurring expenses and reports
 

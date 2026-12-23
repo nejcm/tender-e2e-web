@@ -15,7 +15,7 @@ Soak check (200 `GET /` requests): average response time 0.07 ms. It is a rough 
 ## Budgets, recurring expenses and reports
 
 - Budgets: one monthly amount per category, for every month. The main page warns, with the amount over, for categories over budget this month. `0` clears a budget.
-- Recurring expenses: a description, category, amount and start date. The item is added on the same day of each month from the start date; in a shorter month it lands on the last day. Missed months are added when the server starts and on each page or API read, once each. Stopping an item keeps the expenses already added.
+- Recurring expenses: a description, category, amount and start date. The item is added on the same day of each month from the start date; in a shorter month it lands on the last day. Missed months are added when the server starts and on each page or API read, once each. Stopping an item keeps the expenses already added. Stop one at any time. Past entries stay.
 - Reports: `/reports/YYYY-MM` shows the month's total and per-category spend, compared with the month before and with budgets. Reports are read-only.
 - Dates are `YYYY-MM-DD`. "Today" is the server's local date. Any other format is refused.
 

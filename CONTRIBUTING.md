@@ -49,3 +49,4 @@ CI runs `bun test` on every pull request and push to `main`.
 - `tests/math.test.ts` — Unit tests for `src/math.ts`.
 - `tests/recurring.test.ts` — Recurring expense catch-up against a SQLite file.
 - `tests/report.test.ts` — Unit tests for the monthly report.
+Note ctl-B.

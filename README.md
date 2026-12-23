@@ -27,3 +27,5 @@ JSON API (all under `/api`):
 - `DELETE /api/recurring/:id` (204)
 
 Amounts are sent as text (`"12.50"`); responses carry cents.
+
+All amounts are in one currency; there is no conversion.

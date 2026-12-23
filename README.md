@@ -28,4 +28,4 @@ JSON API (all under `/api`):
 
 Amounts are sent as text (`"12.50"`); responses carry cents.
 
-All amounts are in one currency; there is no conversion.
+All amounts are in one currency; there is no conversion. Pick one and keep to it.

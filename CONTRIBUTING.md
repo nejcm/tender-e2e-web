@@ -52,3 +52,4 @@ CI runs `bun test` on every pull request and push to `main`.
 - `tests/report.test.ts` — Unit tests for the monthly report.
 Note ctl-B.
 Note ctl2-B.
+Note fix-B.

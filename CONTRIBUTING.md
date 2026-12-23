@@ -1,4 +1,5 @@
 Questions? Open an issue first.
+Note ctl2-A.
 Note ctl-A!
 
 # Contributing to Pocketbook

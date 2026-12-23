@@ -2,6 +2,8 @@
 
 Small expense tracker: Bun, SQLite, server-rendered HTML, no dependencies. (Throwaway repo for end-to-end tests of tender.)
 
+CI: .github/workflows/ci.yml runs the tests on every pull request.
+
 - Run: `bun src/server.ts` (`PORT`, default 3000; `DB`, default `pocketbook.db`)
 - Test: `bun test`
 

@@ -322,3 +322,10 @@ test("the report page links to the months either side, across a year end", async
   expect(html).toContain('<a href="/reports/2026-11">Previous: 2026-11</a>');
   expect(html).toContain('<a href="/reports/2027-01">Next: 2027-01</a>');
 });
+
+test("a JSON API body that is not valid JSON is refused with 400", async () => {
+  const h = handler(openStore());
+  const res = await h(new Request("http://x/api/budgets", { method: "POST", headers: { "content-type": "application/json" }, body: "{bad" }));
+  expect(res.status).toBe(400);
+  expect(await res.json()).toEqual({ error: "Body must be JSON" });
+});

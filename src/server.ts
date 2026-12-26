@@ -53,6 +53,7 @@ const budgetFrom = (f: Record<string, string>) => {
 const reportFor = (store: Store, month: string): Report =>
   monthReport(month, store.spendByCategory(month), store.spendByCategory(addMonths(month, -1)), store.listBudgets());
 
+// Builds the request handler over a store; `now` supplies the clock for "today".
 export const handler = (store: Store, now: () => Date = () => new Date()) => async (req: Request) => {
   const url = new URL(req.url);
   const { pathname } = url;

@@ -4,6 +4,7 @@ import type { Budget, Spend } from "./store";
 export type ReportRow = { category: string; cents: number; previousCents: number; budgetCents: number | null; overCents: number };
 export type Report = { month: string; previousMonth: string; cents: number; previousCents: number; budgetCents: number | null; rows: ReportRow[] };
 
+// Builds a month's report: totals, and per-category rows sorted by spend (ties by name) with the previous month and budgets.
 export const monthReport = (month: string, current: Spend[], previous: Spend[], budgets: Budget[]): Report => {
   const sum = (xs: Spend[]) => xs.reduce((n, x) => n + x.cents, 0);
   const of = (xs: Spend[], category: string) => xs.find((x) => x.category === category)?.cents ?? 0;

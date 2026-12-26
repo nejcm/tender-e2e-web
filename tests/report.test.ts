@@ -38,3 +38,9 @@ test("the previous month of January is December of the year before", () => {
   expect(r.budgetCents).toBeNull();
   expect(r.rows).toEqual([]);
 });
+
+test("categories with equal spend are listed by name", () => {
+  const r = monthReport("2026-03", [{ category: "home", cents: 500 }, { category: "food", cents: 500 }], [], []);
+  expect(r.rows.map((x) => x.category)).toEqual(["food", "home"]);
+  expect(r.rows.map((x) => x.overCents)).toEqual([0, 0]);
+});

@@ -1,10 +1,17 @@
 import { expect, test } from "bun:test";
-import { add, divide, multiply, square, subtract } from "../src/math";
+import { add, divide, isEven, multiply, square, subtract } from "../src/math";
 
 test("add", () => expect(add(2, 3)).toBe(5));
 test("multiply", () => expect(multiply(2, 3)).toBe(6));
 test("subtract", () => expect(subtract(5, 3)).toBe(2));
 test("square", () => expect(square(-4)).toBe(16));
+test("isEven", () => {
+  expect(isEven(4)).toBe(true);
+  expect(isEven(-2)).toBe(true);
+  expect(isEven(0)).toBe(true);
+  expect(isEven(3)).toBe(false);
+  expect(isEven(-7)).toBe(false);
+});
 
 test("divide", () => {
   expect(divide(6, 3)).toBe(2);

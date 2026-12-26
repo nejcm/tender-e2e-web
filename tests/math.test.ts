@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
-import { add, divide, multiply, square, subtract } from "../src/math";
+import { add, cube, divide, multiply, square, subtract } from "../src/math";
 
 test("add", () => expect(add(2, 3)).toBe(5));
 test("multiply", () => expect(multiply(2, 3)).toBe(6));
 test("subtract", () => expect(subtract(5, 3)).toBe(2));
 test("square", () => expect(square(-4)).toBe(16));
+test("cube", () => expect(cube(3)).toBe(27));
+test("cube negative", () => expect(cube(-2)).toBe(-8));
 
 test("divide", () => {
   expect(divide(6, 3)).toBe(2);

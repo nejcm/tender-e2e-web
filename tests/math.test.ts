@@ -16,3 +16,10 @@ test("divide throws on division by zero", () => {
   expect(() => divide(0, 0)).toThrow("Division by zero");
   expect(() => divide(1, -0)).toThrow("Division by zero");
 });
+
+test("negative operands keep their sign", () => {
+  expect(add(-2, -3)).toBe(-5);
+  expect(multiply(-2, -3)).toBe(6);
+  expect(subtract(0, 5)).toBe(-5);
+  expect(divide(-6, 3)).toBe(-2);
+});

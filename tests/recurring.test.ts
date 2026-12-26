@@ -66,3 +66,12 @@ test("budgets are set, replaced and cleared with 0", () => {
   store.setBudget("food", 0);
   expect(store.listBudgets()).toEqual([{ category: "home", cents: 90000 }]);
 });
+
+test("clearing a budget that was never set changes nothing", () => {
+  const store = openStore();
+  store.setBudget("food", 0);
+  expect(store.listBudgets()).toEqual([]);
+  store.setBudget("home", 90000);
+  store.setBudget("food", 0);
+  expect(store.listBudgets()).toEqual([{ category: "home", cents: 90000 }]);
+});

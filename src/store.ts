@@ -7,6 +7,7 @@ export type Budget = { category: string; cents: number };
 export type Spend = { category: string; cents: number };
 export type Recurring = { id: number; description: string; category: string; cents: number; start_date: string; last_month: string | null };
 
+// Opens or creates the SQLite database at `file` (in memory by default) and returns the store's queries.
 export const openStore = (file = ":memory:") => {
   const db = new Database(file);
   db.run(`CREATE TABLE IF NOT EXISTS expenses (

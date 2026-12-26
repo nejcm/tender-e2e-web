@@ -315,3 +315,10 @@ test("dates must be real YYYY-MM-DD dates", async () => {
   expect((await post("/expenses", { date: "2026-02-30", description: "Coffee", category: "food", amount: "3.50" })).status).toBe(400);
   expect((await post("/expenses", { date: "03/04/2026", description: "Coffee", category: "food", amount: "3.50" })).status).toBe(400);
 });
+
+test("the report page links to the months either side, across a year end", async () => {
+  const { get } = app();
+  const html = await (await get("/reports/2026-12")).text();
+  expect(html).toContain('<a href="/reports/2026-11">Previous: 2026-11</a>');
+  expect(html).toContain('<a href="/reports/2027-01">Next: 2027-01</a>');
+});

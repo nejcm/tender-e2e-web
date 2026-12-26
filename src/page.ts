@@ -34,6 +34,7 @@ const warning = (over: ReportRow[], thisMonth: string, currency: string) =>
         .map((r) => `<li>${Bun.escapeHTML(r.category)}: ${formatMoney(r.overCents, currency)} over (spent ${formatMoney(r.cents, currency)} of ${formatMoney(r.budgetCents ?? 0, currency)})</li>`)
         .join("")}</ul></section>\n`;
 
+// The main page: the expense list for a month (or all months), category totals, budget warnings and recurring items.
 export const page = (
   expenses: Expense[],
   total: number,
@@ -97,6 +98,7 @@ ${monthNav(month)}<table>
 </body>
 </html>`;
 
+// The monthly report page: per-category spend, previous month and budget, with links to neighbouring months.
 export const reportPage = (r: Report, currency: string) => {
   const money = (cents: number | null) => (cents === null ? "" : formatMoney(cents, currency));
   return `<!doctype html>
